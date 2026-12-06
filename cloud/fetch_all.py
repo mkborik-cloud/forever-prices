@@ -20,6 +20,7 @@ import time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import updater  # noqa: E402
 import sales  # noqa: E402
+import pricehist  # noqa: E402
 
 REGION = "eu"
 NAMESPACE = f"dynamic-forever-{REGION}"
@@ -132,10 +133,13 @@ def main():
                     sales.record(history, ah_id, sold, scanned, prev["scanned"])
                     log(f"AH {ah_id}: {sum(sold.values())} units sold since the last snapshot")
             new_snaps[ah_id] = {"scanned": int(scanned), "auctions": sales.take(auctions)}
+        pricehist.record(history, ah_id, prices, scanned)
+        hist_start, hist = pricehist.series(history, ah_id, scanned)
         sold_per_day = sales.per_day(history, ah_id, scanned)
         markets.append({"id": ah_id, "name": name, "group": GROUPS.get(ah_id, f"ah{ah_id}"),
                         "faction": faction_from_name(name), "scanned": scanned,
-                        "prices": prices, "avg": avg, "sold": sold_per_day})
+                        "prices": prices, "avg": avg, "sold": sold_per_day,
+                        "hist": hist, "hist_start": hist_start, "hist_step": pricehist.STEP})
         summary.append({"id": ah_id, "name": name, "group": GROUPS.get(ah_id, f"ah{ah_id}"),
                         "items": len(prices), "listings": len(auctions), "scanned": int(scanned)})
         log(f"AH {ah_id} {name}: {len(auctions)} listings, {len(prices)} items")

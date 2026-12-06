@@ -357,6 +357,14 @@ def lua_market_block(m):
             for item_id, n in sold[start:start + 15000]:
                 out.append(f"s[{item_id}]={n:g}")
             out.append("end)() end")
+    # half-day market value history for a watch list: oldest first, 0 = no data
+    hist = m.get("hist") or {}
+    if hist:
+        out.append(f"M[{mid}].hist = {{ start = {int(m['hist_start'])}, step = {int(m['hist_step'])}, items = {{}} }}")
+        out.append(f"do local h = M[{mid}].hist.items")
+        for item_id, vals in sorted(hist.items()):
+            out.append(f'h[{item_id}]="{",".join(str(int(v)) for v in vals)}"')
+        out.append("end")
     return out
 
 
