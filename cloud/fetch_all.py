@@ -99,14 +99,17 @@ def main():
         try:
             data, headers = bn.get(base, NAMESPACE)
         except updater.ApiError as e:
+            if e.status == 0:
+                raise  # Blizzard is not answering: keep the published prices, the next run tries again
             log(f"AH {ah_id}: {e.status}, skipped")
             continue
         auctions = data.get("auctions", [])
         try:
             com, _ = bn.get(base + "/commodities", NAMESPACE)
             auctions += com.get("auctions", [])
-        except updater.ApiError:
-            pass
+        except updater.ApiError as e:
+            if e.status == 0:
+                raise  # never publish an auction house without its commodities
         if not auctions:
             log(f"AH {ah_id} {name}: empty")
             continue

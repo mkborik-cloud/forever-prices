@@ -18,6 +18,7 @@ import base64
 import configparser
 import datetime as dt
 import gzip
+import http.client
 import json
 import os
 import sys
@@ -25,6 +26,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(HERE, "config.ini")
@@ -82,6 +84,11 @@ class ApiError(Exception):
         self.status = status
 
 
+# Blizzard sometimes cuts a response off half way. Depending on where it breaks, Python reports
+# a truncated gzip (EOFError), a bad chunk size or JSON (ValueError), or a plain network error.
+TRANSIENT = (OSError, EOFError, ValueError, zlib.error, http.client.HTTPException)
+
+
 class BattleNet:
     def __init__(self, client_id, client_secret, region):
         self.client_id = client_id
@@ -128,22 +135,26 @@ class BattleNet:
         self.token = payload["access_token"]
         self.token_expires = time.time() + int(payload.get("expires_in", 3600))
 
-    def get(self, path, namespace, locale="en_US", retries=3):
-        self.auth()
+    def get(self, path, namespace, locale="en_US", retries=4):
         sep = "&" if "?" in path else "?"
         url = f"{self.api_host}{path}{sep}namespace={namespace}&locale={locale}"
+        problem = ""
         for attempt in range(retries):
+            wait = 5 * (attempt + 1)
             try:
+                self.auth()
                 _, raw, headers = self._request(url, headers={"Authorization": f"Bearer {self.token}"})
                 return json.loads(raw), headers
             except ApiError as e:
-                if e.status == 429 or e.status >= 500:
-                    wait = 5 * (attempt + 1)
-                    log(f"  {e.status}, retrying in {wait}s ...")
-                    time.sleep(wait)
-                    continue
-                raise
-        raise ApiError(0, url, "prilis vela pokusov")
+                if e.status != 429 and e.status < 500:
+                    raise
+                problem = f"HTTP {e.status}"
+            except TRANSIENT as e:
+                problem = f"{type(e).__name__}: {e}"
+            if attempt + 1 < retries:
+                log(f"  {problem}, retrying in {wait}s ...")
+                time.sleep(wait)
+        raise ApiError(0, url, f"gave up after {retries} attempts, last problem: {problem}")
 
 
 # ---------------------------------------------------------------------------
