@@ -1,0 +1,102 @@
+{
+ "updated": 1798305711,
+ "region": "EU",
+ "markets": [
+  {
+   "id": 110,
+   "name": "Alliance Auction House",
+   "group": "pvp",
+   "items": 7606,
+   "listings": 317466,
+   "scanned": 1798305288
+  },
+  {
+   "id": 111,
+   "name": "Alliance Auction House",
+   "group": "g2",
+   "items": 7575,
+   "listings": 352276,
+   "scanned": 1798305292
+  },
+  {
+   "id": 113,
+   "name": "Horde Auction House",
+   "group": "pvp",
+   "items": 7589,
+   "listings": 344089,
+   "scanned": 1798305290
+  },
+  {
+   "id": 114,
+   "name": "Horde Auction House",
+   "group": "g2",
+   "items": 7499,
+   "listings": 346906,
+   "scanned": 1798305291
+  },
+  {
+   "id": 116,
+   "name": "Blackwater Auction House",
+   "group": "pvp",
+   "items": 4498,
+   "listings": 44173,
+   "scanned": 1798305266
+  },
+  {
+   "id": 117,
+   "name": "Blackwater Auction House",
+   "group": "g2",
+   "items": 4901,
+   "listings": 54948,
+   "scanned": 1798305267
+  },
+  {
+   "id": 119,
+   "name": "Alliance Auction House",
+   "group": "g4",
+   "items": 5662,
+   "listings": 54284,
+   "scanned": 1798305267
+  },
+  {
+   "id": 120,
+   "name": "Horde Auction House",
+   "group": "g4",
+   "items": 4379,
+   "listings": 31767,
+   "scanned": 1798305264
+  },
+  {
+   "id": 121,
+   "name": "Blackwater Auction House",
+   "group": "g4",
+   "items": 746,
+   "listings": 2134,
+   "scanned": 1798305262
+  },
+  {
+   "id": 123,
+   "name": "Alliance Auction House",
+   "group": "g5",
+   "items": 4985,
+   "listings": 40624,
+   "scanned": 1798305265
+  },
+  {
+   "id": 124,
+   "name": "Horde Auction House",
+   "group": "g5",
+   "items": 4841,
+   "listings": 41481,
+   "scanned": 1798305265
+  },
+  {
+   "id": 125,
+   "name": "Blackwater Auction House",
+   "group": "g5",
+   "items": 500,
+   "listings": 1225,
+   "scanned": 1798305262
+  }
+ ]
+}
